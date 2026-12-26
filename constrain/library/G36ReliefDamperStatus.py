@@ -63,8 +63,8 @@ class G36ReliefDamperStatus(RuleCheckBase):
             "damper", "command"
         ) and bool(t["status_fan_supply"]):
             return True
-        elif t["position_damper_relief"] < (
-            (1 - self.get_tolerance("damper", "command")) * 100
+        elif t["position_damper_relief"] <= (
+            self.get_tolerance("damper", "command") * 100
         ) and not bool(t["status_fan_supply"]):
             return True
         else:
