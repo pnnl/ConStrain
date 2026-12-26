@@ -58,6 +58,28 @@ class TestG36ReliefDamperStatus(unittest.TestCase):
 
         self.assertTrue(result == "Untested")
 
+    def test_relief_damper_status_open_with_fan_off_fails(self):
+        points = ["position_damper_relief", "status_fan_supply"]
+        data = [[20, 1], [90, 0], [0, 0]]
+        tolerances = {
+            "damper": {
+                "unit": "%",
+                "types": {"position": 0.02, "command": 0.02, "general": 0.02},
+            }
+        }
+
+        expected_results = pd.Series([True, False, True])
+
+        df = pd.DataFrame(data, columns=points)
+
+        verification_obj = run_test_verification_with_data(
+            "G36ReliefDamperStatus", df, tolerances=tolerances
+        )
+        results = pd.Series(list(verification_obj.result))
+
+        self.assertTrue(results.equals(expected_results))
+        self.assertFalse(verification_obj.check_bool())
+
 
 if __name__ == "__main__":
     unittest.main()
